@@ -443,6 +443,121 @@ class AppStoreConnectServer {
             required: ["localizationId", "field", "value"]
           }
         },
+        {
+          name: "list_app_info_localizations",
+          description: "Get all localizations for a specific app info (contains subtitle, name, privacy policy URL)",
+          inputSchema: {
+            type: "object",
+            properties: {
+              appInfoId: {
+                type: "string",
+                description: "The ID of the app info"
+              },
+              limit: {
+                type: "number",
+                description: "Maximum number of localizations to return (default: 100)",
+                minimum: 1,
+                maximum: 200
+              }
+            },
+            required: ["appInfoId"]
+          }
+        },
+        {
+          name: "update_app_info_localization",
+          description: "Update a specific field in an app info localization (e.g., subtitle, name, privacyPolicyUrl)",
+          inputSchema: {
+            type: "object",
+            properties: {
+              appInfoLocalizationId: {
+                type: "string",
+                description: "The ID of the app info localization to update"
+              },
+              field: {
+                type: "string",
+                enum: ["name", "subtitle", "privacyPolicyUrl", "privacyChoicesUrl", "privacyPolicyText"],
+                description: "The field to update"
+              },
+              value: {
+                type: "string",
+                description: "The new value for the field"
+              }
+            },
+            required: ["appInfoLocalizationId", "field", "value"]
+          }
+        },
+        {
+          name: "create_app_store_version_localization",
+          description: "Create a new localization for an app store version (e.g., add Chinese, Japanese, Korean translations)",
+          inputSchema: {
+            type: "object",
+            properties: {
+              appStoreVersionId: {
+                type: "string",
+                description: "The ID of the app store version to add the localization to"
+              },
+              locale: {
+                type: "string",
+                description: "The locale code (e.g., 'zh-Hans', 'ja', 'ko', 'fr-FR', 'de-DE')"
+              },
+              description: {
+                type: "string",
+                description: "The app description in this locale"
+              },
+              keywords: {
+                type: "string",
+                description: "Comma-separated keywords in this locale"
+              },
+              marketingUrl: {
+                type: "string",
+                description: "Marketing URL"
+              },
+              promotionalText: {
+                type: "string",
+                description: "Promotional text in this locale"
+              },
+              supportUrl: {
+                type: "string",
+                description: "Support URL"
+              },
+              whatsNew: {
+                type: "string",
+                description: "What's new text in this locale"
+              }
+            },
+            required: ["appStoreVersionId", "locale"]
+          }
+        },
+        {
+          name: "create_app_info_localization",
+          description: "Create a new app info localization (e.g., add localized subtitle, name for Chinese, Japanese, Korean)",
+          inputSchema: {
+            type: "object",
+            properties: {
+              appInfoId: {
+                type: "string",
+                description: "The ID of the app info to add the localization to"
+              },
+              locale: {
+                type: "string",
+                description: "The locale code (e.g., 'zh-Hans', 'ja', 'ko')"
+              },
+              name: {
+                type: "string",
+                description: "The app name in this locale"
+              },
+              subtitle: {
+                type: "string",
+                description: "The app subtitle in this locale (max 30 chars)"
+              },
+              privacyPolicyUrl: {
+                type: "string",
+                description: "Privacy policy URL for this locale"
+              }
+            },
+            required: ["appInfoId", "locale"]
+          }
+        },
 
         // Bundle ID Tools
         {
@@ -961,19 +1076,32 @@ class AppStoreConnectServer {
 
           // App Store Version Localizations
           case "create_app_store_version":
-            return { toolResult: await this.localizationHandlers.createAppStoreVersion(args as any) };
+            return formatResponse(await this.localizationHandlers.createAppStoreVersion(args as any));
           
           case "list_app_store_versions":
-            return { toolResult: await this.localizationHandlers.listAppStoreVersions(args as any) };
+            return formatResponse(await this.localizationHandlers.listAppStoreVersions(args as any));
           
           case "list_app_store_version_localizations":
-            return { toolResult: await this.localizationHandlers.listAppStoreVersionLocalizations(args as any) };
+            return formatResponse(await this.localizationHandlers.listAppStoreVersionLocalizations(args as any));
           
           case "get_app_store_version_localization":
-            return { toolResult: await this.localizationHandlers.getAppStoreVersionLocalization(args as any) };
+            return formatResponse(await this.localizationHandlers.getAppStoreVersionLocalization(args as any));
           
           case "update_app_store_version_localization":
-            return { toolResult: await this.localizationHandlers.updateAppStoreVersionLocalization(args as any) };
+            return formatResponse(await this.localizationHandlers.updateAppStoreVersionLocalization(args as any));
+
+          // App Info Localizations
+          case "list_app_info_localizations":
+            return formatResponse(await this.localizationHandlers.listAppInfoLocalizations(args as any));
+
+          case "update_app_info_localization":
+            return formatResponse(await this.localizationHandlers.updateAppInfoLocalization(args as any));
+
+          case "create_app_store_version_localization":
+            return formatResponse(await this.localizationHandlers.createAppStoreVersionLocalization(args as any));
+
+          case "create_app_info_localization":
+            return formatResponse(await this.localizationHandlers.createAppInfoLocalization(args as any));
 
           // Bundle IDs
           case "create_bundle_id":
