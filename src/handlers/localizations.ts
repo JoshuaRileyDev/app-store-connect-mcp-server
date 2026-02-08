@@ -58,12 +58,11 @@ export class LocalizationHandlers {
     validateRequired(args, ['appStoreVersionId']);
     
     const params: Record<string, any> = {
-      limit: sanitizeLimit(limit),
-      'filter[appStoreVersion]': appStoreVersionId
+      limit: sanitizeLimit(limit)
     };
     
     return this.client.get<ListAppStoreVersionLocalizationsResponse>(
-      '/appStoreVersionLocalizations',
+      `/appStoreVersions/${appStoreVersionId}/appStoreVersionLocalizations`,
       params
     );
   }
@@ -113,6 +112,97 @@ export class LocalizationHandlers {
       `/appStoreVersionLocalizations/${localizationId}`,
       requestData
     );
+  }
+
+  async listAppInfoLocalizations(args: {
+    appInfoId: string;
+    limit?: number;
+  }): Promise<any> {
+    const { appInfoId, limit = 100 } = args;
+    validateRequired(args, ['appInfoId']);
+    const params: Record<string, any> = { limit: sanitizeLimit(limit) };
+    return this.client.get(`/appInfos/${appInfoId}/appInfoLocalizations`, params);
+  }
+
+  async updateAppInfoLocalization(args: {
+    appInfoLocalizationId: string;
+    field: string;
+    value: string;
+  }): Promise<any> {
+    const { appInfoLocalizationId, field, value } = args;
+    validateRequired(args, ['appInfoLocalizationId', 'field', 'value']);
+    const validFields = ['name', 'subtitle', 'privacyPolicyUrl', 'privacyChoicesUrl', 'privacyPolicyText'];
+    if (!validFields.includes(field)) {
+      throw new Error(`Invalid field: ${field}. Must be one of: ${validFields.join(', ')}`);
+    }
+    const requestData = {
+      data: {
+        type: 'appInfoLocalizations' as const,
+        id: appInfoLocalizationId,
+        attributes: { [field]: value }
+      }
+    };
+    return this.client.patch(`/appInfoLocalizations/${appInfoLocalizationId}`, requestData);
+  }
+
+  async createAppStoreVersionLocalization(args: {
+    appStoreVersionId: string;
+    locale: string;
+    description?: string;
+    keywords?: string;
+    marketingUrl?: string;
+    promotionalText?: string;
+    supportUrl?: string;
+    whatsNew?: string;
+  }): Promise<any> {
+    const { appStoreVersionId, locale, description, keywords, marketingUrl, promotionalText, supportUrl, whatsNew } = args;
+    validateRequired(args, ['appStoreVersionId', 'locale']);
+    const attributes: Record<string, string> = { locale };
+    if (description) attributes.description = description;
+    if (keywords) attributes.keywords = keywords;
+    if (marketingUrl) attributes.marketingUrl = marketingUrl;
+    if (promotionalText) attributes.promotionalText = promotionalText;
+    if (supportUrl) attributes.supportUrl = supportUrl;
+    if (whatsNew) attributes.whatsNew = whatsNew;
+    const requestData = {
+      data: {
+        type: 'appStoreVersionLocalizations' as const,
+        attributes,
+        relationships: {
+          appStoreVersion: { data: { type: 'appStoreVersions' as const, id: appStoreVersionId } }
+        }
+      }
+    };
+    return this.client.post('/appStoreVersionLocalizations', requestData);
+  }
+
+  async createAppInfoLocalization(args: {
+    appInfoId: string;
+    locale: string;
+    name?: string;
+    subtitle?: string;
+    privacyPolicyUrl?: string;
+    privacyChoicesUrl?: string;
+    privacyPolicyText?: string;
+  }): Promise<any> {
+    const { appInfoId, locale, name, subtitle, privacyPolicyUrl, privacyChoicesUrl, privacyPolicyText } = args;
+    validateRequired(args, ['appInfoId', 'locale']);
+    const attributes: Record<string, string> = { locale };
+    if (name) attributes.name = name;
+    if (subtitle) attributes.subtitle = subtitle;
+    if (privacyPolicyUrl) attributes.privacyPolicyUrl = privacyPolicyUrl;
+    if (privacyChoicesUrl) attributes.privacyChoicesUrl = privacyChoicesUrl;
+    if (privacyPolicyText) attributes.privacyPolicyText = privacyPolicyText;
+    const requestData = {
+      data: {
+        type: 'appInfoLocalizations' as const,
+        attributes,
+        relationships: {
+          appInfo: { data: { type: 'appInfos' as const, id: appInfoId } }
+        }
+      }
+    };
+    return this.client.post('/appInfoLocalizations', requestData);
   }
 
   async createAppStoreVersion(args: {
